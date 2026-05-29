@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Refinanciamiento de Deudas</title>
+    <style>
+        :root {
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--slate-200);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--slate-900);
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--slate-200);
+            font-size: 0.95rem;
+        }
+
+        .main-content {
+            padding: 2.5rem;
+        }
+
+        /* Input Form Grid */
+        .form-section {
+            background-color: var(--slate-100);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--slate-200);
+        }
+
+        .form-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--slate-700);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-wrapper label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper input {
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            background-color: var(--white);
+            color: var(--slate-900);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .input-wrapper input:focus:not([readonly]) {
+            outline: none;
+            border-color: var(--indigo-600);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .input-wrapper input[readonly] {
+            background-color: var(--slate-200);
+            color: var(--slate-700);
+            cursor: not-allowed;
+            font-weight: 500;
+        }
+
+        /* KPI Dashboard Cards */
+        .dashboard-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .kpi-card {
+            background-color: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            border-top: 4px solid var(--indigo-600);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .kpi-card.accent {
+            border-top-color: var(--emerald-600);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--slate-700);
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        /* Data Table Styles */
+        .table-section {
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: var(--slate-800);
+            color: var(--white);
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        th:first-child, td:first-child {
+            text-align: center;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--slate-200);
+            color: var(--slate-700);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--slate-50);
+        }
+
+        tr:hover {
+            background-color: var(--slate-100);
+        }
+
+        .currency-font {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Simulador Financiero de Refinanciamiento</h1>
+        <p>Herramienta interactiva para el desglose automático de amortizaciones de deuda</p>
+    </header>
+
+    <div class="main-content">
+        <section class="form-section">
+            <h2 class="form-title">Parámetros de Configuración</h2>
+            <div class="grid-inputs">
+                <div class="input-wrapper">
+                    <label for="tasaInteres">Tasa de Interés Fija (A2)</label>
+                    <input type="text" id="tasaInteres" value="8.10%" readonly>
+                </div>
+                <div class="input-wrapper">
+                    <label for="pagoInicial">Pago Inicial (B2)</label>
+                    <input type="number" id="pagoInicial" value="5780" min="0" step="any">
+                </div>
+                <div class="input-wrapper">
+                    <label for="totalRenegociar">Total a Renegociar (C2)</label>
+                    <input type="number" id="totalRenegociar" value="28900" min="0" step="any">
+                </div>
+                <div class="input-wrapper">
+                    <label for="numeroPagos">Número de Pagos (D2)</label>
+                    <input type="number" id="numeroPagos" value="6" min="1" step="1">
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-kpis">
+            <div class="kpi-card">
+                <p class="kpi-label">Nuevo Total Financiero (E2)</p>
+                <div id="newTotalOut" class="kpi-value currency-font">$0.00</div>
+            </div>
+            <div class="kpi-card accent">
+                <p class="kpi-label">Mensualidad Calculada (F2)</p>
+                <div id="mensualidadOut" class="kpi-value currency-font">$0.00</div>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;"># Pagos (A)</th>
+                            <th style="width: 42.5%;">Cuota Mensual / INSTALLMENT_ (B)</th>
+                            <th style="width: 42.5%;">Queda por Pagar / TOTAL_DEBT (C)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPagos">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // Formateador estándar de moneda mexicana (MXN)
+    const formatCurrency = new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    // Función PMT (Simula la función financiera PAGO de Google Sheets)
+    function PMT(rate, nper, pv) {
+        if (rate === 0) return -pv / nper;
+        return (rate * pv) / (1 - Math.pow(1 + rate, -nper));
+    }
+
+    // Núcleo de cálculo reactivo
+    function ejecutarSimulador() {
+        const tasaFija = 0.0810; // Tasa base del 8.10% (Celda A2)
+        
+        // Captura y saneamiento de datos de entrada
+        const B2 = parseFloat(document.getElementById('pagoInicial').value) || 0;
+        const C2 = parseFloat(document.getElementById('totalRenegociar').value) || 0;
+        const D2 = parseInt(document.getElementById('numeroPagos').value) || 0;
+
+        const capitalAFinanciar = C2 - B2;
+
+        // Celda E2: ((C2-B2)*A2)+(C2-B2)
+        const E2 = (capitalAFinanciar * tasaFija) + capitalAFinanciar;
+
+        // Celda F2: PAGO(A2, D2, -(C2-B2))
+        const F2 = capitalAFinanciar > 0 && D2 > 0 ? PMT(tasaFija, D2, -capitalAFinanciar) : 0;
+
+        // Renderizado de KPIs principales
+        document.getElementById('newTotalOut').textContent = formatCurrency.format(E2);
+        document.getElementById('mensualidadOut').textContent = formatCurrency.format(F2);
+
+        // Renderizado Dinámico de la Tabla (Emula SEQUENCE de A5:C)
+        const tbody = document.getElementById('tablaPagos');
+        tbody.innerHTML = ''; 
+
+        if (D2 <= 0 || capitalAFinanciar <= 0) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td colspan="3" style="text-align: center; color: #94a3b8; padding: 2rem;">Introduce parámetros válidos para desplegar la tabla de amortización</td>`;
+            tbody.appendChild(tr);
+            return;
+        }
+
+        let currentDebt = E2;
+
+        for (let i = 1; i <= D2; i++) {
+            // Lógica exacta de amortización: C5 = ((E2-B5)*A2)+(E2-B5)
+            let nextDebt = ((currentDebt - F2) * tasaFija) + (currentDebt - F2);
+
+            // Ajuste de precisión centesimal para el último pago
+            if (i === D2 || Math.abs(nextDebt) < 0.01) {
+                nextDebt = 0;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${i}</td>
+                <td class="currency-font">${formatCurrency.format(F2)}</td>
+                <td class="currency-font">${formatCurrency.format(nextDebt)}</td>
+            `;
+            tbody.appendChild(tr);
+
+            // El saldo remanente actualiza la cadena para la siguiente iteración
+            currentDebt = nextDebt;
+        }
+    }
+
+    // Vinculación de escucha de eventos en tiempo real a los inputs editables
+    document.getElementById('pagoInicial').addEventListener('input', ejecutarSimulador);
+    document.getElementById('totalRenegociar').addEventListener('input', ejecutarSimulador);
+    document.getElementById('numeroPagos').addEventListener('input', ejecutarSimulador);
+
+    // Inicialización del simulador al arrancar la página web
+    ejecutarSimulador();
+</script>
+
+</body>
+</html>
